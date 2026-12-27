@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import { sectionizeByH2 } from "../../lib/sectionize";
-import ThemeToggle from "../../components/ThemeToggle.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
 import "../../layouts/Layout.astro";
 
 export async function getStaticPaths() {
@@ -95,11 +95,11 @@ function formatTimestamp(sec: number) {
   >
 
   <body>
-    <ThemeToggle />
+    <SiteHeader />
     <main
       style="max-width: 900px; margin: 32px auto; padding: 0 16px; display: grid; gap: 18px;"
     >
-      <a href="/" style="text-decoration:none;">← Vissza a keresőhöz</a>
+      <a href="/" style="text-decoration:none;">Vissza az epizódokhoz</a>
 
       <h1>{ep.data.title}</h1>
       <div style="opacity:.8">

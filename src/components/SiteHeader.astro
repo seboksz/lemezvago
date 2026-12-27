@@ -1,0 +1,89 @@
+---
+import ThemeToggle from "./ThemeToggle.astro";
+
+const links = [
+  { href: "/kereses", label: "Keres&#233;s" },
+  { href: "/bongeszes", label: "B&#246;ng&#233;sz&#233;s st&#237;lus/&#233;v szerint" },
+  { href: "/random", label: "Random album" },
+];
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+---
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <nav class="site-nav" aria-label="F&#337; navig&#225;ci&#243;">
+      <a class="site-home" href="/" aria-label="Epiz&#243;dok kezd&#337;lap" aria-current={currentPath === "/" ? "page" : undefined}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M3 5.5v7.2L12.3 22 22 12.3 12.7 3H5.5A2.5 2.5 0 0 0 3 5.5Z" stroke-linejoin="round" />
+          <circle cx="8" cy="8" r="1.5" />
+        </svg>
+      </a>
+      {links.map(({ href, label }) => (
+        <a href={href} aria-current={currentPath === href ? "page" : undefined} set:html={label} />
+      ))}
+    </nav>
+    <ThemeToggle />
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .site-header__inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 54px;
+    padding: 4px 18px;
+    box-sizing: border-box;
+  }
+  .site-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    width: min(976px, calc(100% - 130px));
+    margin: 0 auto;
+  }
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 10px;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .site-nav a:hover, .site-nav a[aria-current="page"] {
+    color: var(--link);
+    background: var(--panel);
+    text-decoration: none;
+  }
+  .site-nav .site-home {
+    padding: 7px;
+  }
+  .site-home svg {
+    width: 23px;
+    height: 23px;
+  }
+  @media (max-width: 700px) {
+    .site-header__inner {
+      padding: 6px 12px;
+      align-items: start;
+    }
+    .site-nav {
+      gap: 2px;
+      width: auto;
+      margin: 0;
+      flex: 1;
+    }
+    .site-nav a {
+      padding: 6px;
+      font-size: 0.8rem;
+    }
+  }
+</style>

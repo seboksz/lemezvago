@@ -1,202 +1,311 @@
 ---
-import SearchBox from "../components/SearchBox.tsx";
-import ThemeToggle from "../components/ThemeToggle.astro";
 import { getCollection } from "astro:content";
-const episodes = await getCollection("episodes");
-episodes.sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
-const quickLinks = [
-  { href: "/random", icon: "🎲", label: "Random album" },
-  { href: "/bongeszes", icon: "📚", label: "Böngészés stílus/év szerint" },
-];
+import SiteHeader from "../components/SiteHeader.astro";
 import "../layouts/Layout.astro";
+
+const episodes = await getCollection("episodes");
+const getSeason = (episode: (typeof episodes)[number]) =>
+  episode.data.season ?? Number(episode.slug.match(/^s(\d+)/i)?.[1] ?? 0);
+const getEpisodeNumber = (episode: (typeof episodes)[number]) =>
+  episode.data.episode ?? Number(episode.slug.match(/^s\d+e(\d+)/i)?.[1] ?? 0);
+const seasons = [...new Set(episodes.map(getSeason).filter((season) => season > 0))].sort(
+  (a, b) => b - a,
+);
+const sortedEpisodes = [...episodes].sort((a, b) => {
+  const seasonDifference = getSeason(b) - getSeason(a);
+  return seasonDifference || getEpisodeNumber(b) - getEpisodeNumber(a);
+});
+const seasonCounts = new Map(
+  seasons.map((season) => [season, episodes.filter((episode) => getSeason(episode) === season).length]),
+);
+const youtubeVideoId = (url: string) =>
+  url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/)?.[1];
 ---
 
+<!doctype html>
 <html lang="hu">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Metal archívum kereső</title>
+    <meta
+      name="description"
+      content="A Magyar Metal Antol&oacute;gia epiz&oacute;djai &eacute;vadonk&eacute;nt, YouTube-bor&iacute;t&oacute;k&eacute;pekkel."
+    />
+    <title>Epiz&oacute;dok - Magyar Metal Antol&oacute;gia</title>
   </head>
-  <style>
-    .search-sticky {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: var(--bg);
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .quick-links {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .quick-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 40px;
-      padding: 7px 14px;
-      border: 1px solid color-mix(in srgb, var(--link) 45%, var(--border));
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--link) 10%, var(--panel));
-      color: var(--link);
-      font-weight: 600;
-      line-height: 1.3;
-      text-decoration: none;
-      box-shadow: 0 3px 12px var(--shadow);
-      transition:
-        color 0.2s,
-        background-color 0.2s,
-        border-color 0.2s,
-        box-shadow 0.2s,
-        transform 0.2s;
-    }
-
-    .quick-link:hover {
-      border-color: var(--link);
-      background: color-mix(in srgb, var(--link) 17%, var(--panel));
-      color: var(--link-hover);
-      text-decoration: none;
-      box-shadow: 0 5px 18px var(--shadow);
-      transform: translateY(-2px);
-    }
-
-    .quick-link__icon {
-      font-size: 17px;
-      line-height: 1;
-    }
-
-    .mobile-menu {
-      display: none;
-    }
-
-    @media (max-width: 640px) {
-      .desktop-actions {
-        display: none;
-      }
-
-      .mobile-menu {
-        position: relative;
-        display: block;
-        width: max-content;
-      }
-
-      .mobile-menu summary {
-        display: inline-flex;
-        align-items: center;
-        gap: 9px;
-        padding: 8px 13px;
-        border: 1px solid color-mix(in srgb, var(--link) 45%, var(--border));
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--link) 10%, var(--panel));
-        color: var(--link);
-        font-weight: 700;
-        line-height: 1.3;
-        cursor: pointer;
-        list-style: none;
-        box-shadow: 0 3px 12px var(--shadow);
-      }
-
-      .mobile-menu summary::-webkit-details-marker {
-        display: none;
-      }
-
-      .mobile-menu summary:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: 3px;
-      }
-
-      .menu-icon {
-        font-size: 20px;
-        line-height: 1;
-        transition: transform 0.2s;
-      }
-
-      .mobile-menu[open] .menu-icon {
-        transform: rotate(90deg);
-      }
-
-      .mobile-menu .quick-links {
-        position: absolute;
-        top: calc(100% + 8px);
-        left: 0;
-        z-index: 20;
-        display: grid;
-        width: min(290px, calc(100vw - 32px));
-        padding: 10px;
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        background: var(--panel);
-        box-shadow: 0 10px 28px var(--shadow);
-      }
-
-      .mobile-menu .quick-link {
-        width: 100%;
-        box-sizing: border-box;
-        border-radius: 9px;
-        box-shadow: none;
-      }
-    }
-  </style>
   <body>
-    <ThemeToggle />
-    <main
-      style="max-width: 900px; margin: 32px auto; padding: 0 16px; display: grid; gap: 18px;"
-    >
-      <h1>Magyar metal antológia archívum</h1>
-
-      <nav class="quick-links desktop-actions" aria-label="Gyors elérés">
-        {
-          quickLinks.map((link) => (
-            <a class="quick-link" href={link.href}>
-              <span class="quick-link__icon" aria-hidden="true">{link.icon}</span>
-              {link.label}
-            </a>
-          ))
-        }
-      </nav>
-
-      <details class="mobile-menu">
-        <summary>
-          <span class="menu-icon" aria-hidden="true">☰</span>
-          Menü
-        </summary>
-        <nav class="quick-links" aria-label="Mobil gyorsmenü">
-          {
-            quickLinks.map((link) => (
-              <a class="quick-link" href={link.href}>
-                <span class="quick-link__icon" aria-hidden="true">{link.icon}</span>
-                {link.label}
-              </a>
-            ))
-          }
-        </nav>
-      </details>
-
-      <p style="opacity:.85">
-        Keress előadóra / albumra / kulcsszóra. A találat album-szekció szinten
-        ugrik.
+    <SiteHeader />
+    <main class="container episode-archive">
+      <header class="archive-header">
+        <h1 class="site-title">Lemezv&#225;g&#243; - Magyar metal antol&#243;gia</h1>
+        <div>
+          <h2 class="archive-title">Epiz&oacute;dok</h2>
+          <p class="muted archive-description">B&ouml;ng&eacute;ssz az &eacute;vadok k&ouml;z&ouml;tt, &eacute;s nyisd meg a kiv&aacute;lasztott epiz&oacute;dot.</p>
+        </div>
+        <label class="season-picker">
+          <span>&Eacute;vad</span>
+          <select id="season-filter" aria-label="Epiz&oacute;dok sz&#369;r&eacute;se &eacute;vad szerint">
+            <option value="all">&Ouml;sszes &eacute;vad</option>
+            {seasons.map((season) => (
+              <option value={season}>{season}. &eacute;vad ({seasonCounts.get(season)} epiz&oacute;d)</option>
+            ))}
+          </select>
+        </label>
+      </header>
+      <p class="episode-count" id="episode-count" aria-live="polite">
+        {episodes.length} epiz&oacute;d
       </p>
-
-      <div class="search-sticky">
-        <SearchBox client:load />
-      </div>
-      <hr />
-
-      <h2>Epizódok</h2>
-      <ul style="display:grid; gap:8px; padding-left: 18px;">
-        {
-          episodes.map((ep) => (
-            <li>
-              <a href={`/epizodok/${ep.slug}`}>{ep.data.title}</a>
-              <span style="opacity:.75"> — {ep.data.date}</span>
-            </li>
-          ))
-        }
-      </ul>
+      <section class="episode-grid" id="episode-grid" aria-label="Epiz&oacute;dok r&aacute;csn&eacute;zete">
+        {sortedEpisodes.map((episode) => {
+          const season = getSeason(episode);
+          const videoId = youtubeVideoId(episode.data.youtube);
+          const thumbnail = videoId
+            ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
+            : undefined;
+          return (
+            <a
+              class="episode-card"
+              href={`/epizodok/${episode.slug}`}
+              data-season={season}
+              aria-label={`${season}. \u00e9vad, ${getEpisodeNumber(episode)}. epiz\u00f3d: ${episode.data.title}`}
+            >
+              <div class="episode-card__image-wrap">
+                {thumbnail ? (
+                  <img
+                    class="episode-card__image"
+                    src={thumbnail}
+                    alt={`YouTube-bor\u00edt\u00f3k\u00e9p: ${episode.data.title}`}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <div class="episode-card__image-placeholder" aria-hidden="true">MMA</div>
+                )}
+                <span class="episode-card__season">{season}. &eacute;vad</span>
+              </div>
+              <div class="episode-card__body">
+                <p class="episode-card__number">
+                  {getEpisodeNumber(episode) ? `${getEpisodeNumber(episode)}. epiz\u00f3d` : "Epiz\u00f3d"}
+                </p>
+                <h4 title={episode.data.title}>{episode.data.title}</h4>
+                <time datetime={episode.data.date}>{episode.data.date}</time>
+              </div>
+            </a>
+          );
+        })}
+      </section>
+      <p class="empty-state" id="empty-state" hidden>Ebben az &eacute;vadban m&eacute;g nincs epiz&oacute;d.</p>
     </main>
   </body>
 </html>
+
+<style>
+  .episode-archive {
+    max-width: 1012px;
+    padding: 18px;
+    container-type: inline-size;
+  }
+
+  .archive-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 6px 24px;
+    margin-bottom: 8px;
+  }
+
+  .eyebrow,
+  .episode-card__number {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .archive-header .site-title {
+    grid-column: 1 / -1;
+    margin: 0 0 10px;
+    font-size: clamp(12px, 3.8cqw, 36px);
+    font-weight: 500;
+    line-height: 1.15;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .archive-header .archive-title {
+    margin: 4px 0 8px;
+    font-size: clamp(21px, 2.4vw, 28px);
+    font-weight: 500;
+    color: #555;
+  }
+
+  :global(html:not([data-theme="light"])) .archive-title {
+    color: #aaa;
+  }
+
+  .archive-header .archive-description {
+    font-weight: 400;
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .season-picker {
+    display: grid;
+    min-width: min(100%, 240px);
+    gap: 5px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .season-picker select {
+    min-height: 44px;
+    padding: 8px 36px 8px 12px;
+    font: inherit;
+  }
+
+  .episode-count {
+    margin: 22px 0 12px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .episode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: 16px;
+  }
+
+  .episode-card[hidden] { display: none; }
+
+  .episode-card {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--panel);
+    color: var(--text);
+    box-shadow: 0 4px 14px var(--shadow);
+    transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+  }
+
+  .episode-card:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--link) 55%, var(--border));
+    background: var(--panel-hover);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .episode-card__image-wrap {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #111;
+  }
+
+  .episode-card__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .episode-card__image-placeholder {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    color: #fff;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+  }
+
+  .episode-card__season {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    padding: 3px 9px;
+    border: 1px solid rgb(255 255 255 / 18%);
+    border-radius: 999px;
+    background: rgb(0 0 0 / 78%);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .episode-card__body {
+    display: grid;
+    gap: 5px;
+    padding: 13px 15px 15px;
+  }
+
+  .episode-card__body h4 {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0;
+    color: var(--heading);
+    font-size: 1rem;
+    line-height: 1.4;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .episode-card__body time {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .empty-state {
+    padding: 24px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--muted);
+    text-align: center;
+  }
+
+  @media (max-width: 620px) {
+    .archive-header {
+      display: flex;
+      align-items: stretch;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .season-picker {
+      width: 100%;
+    }
+
+    .episode-grid {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+      gap: 12px;
+    }
+  }
+</style>
+
+<script>
+  const seasonFilter = document.querySelector<HTMLSelectElement>("#season-filter");
+  const episodeCards = Array.from(document.querySelectorAll<HTMLElement>(".episode-card"));
+  const episodeCount = document.querySelector<HTMLElement>("#episode-count");
+  const emptyState = document.querySelector<HTMLElement>("#empty-state");
+
+  seasonFilter?.addEventListener("change", () => {
+    const selectedSeason = seasonFilter.value;
+    let visibleCount = 0;
+
+    for (const card of episodeCards) {
+      const visible = selectedSeason === "all" || card.dataset.season === selectedSeason;
+      card.hidden = !visible;
+      if (visible) visibleCount += 1;
+    }
+
+    if (episodeCount) {
+      episodeCount.textContent = `${visibleCount} epiz\u00f3d`;
+    }
+    if (emptyState) {
+      emptyState.hidden = visibleCount > 0;
+    }
+  });
+</script>

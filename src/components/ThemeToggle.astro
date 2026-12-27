@@ -1,101 +1,66 @@
-<button
-  class="theme-toggle"
-  type="button"
-  aria-label="Váltás világos témára"
-  aria-pressed="false"
->
-  <span class="theme-toggle__icon" aria-hidden="true">☀️</span>
-  <span class="theme-toggle__label">Világos mód</span>
+<button class="theme-toggle" type="button" aria-label="V&#225;lt&#225;s vil&#225;gos t&#233;m&#225;ra" aria-pressed="false">
+  <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+    <path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5Z" />
+  </svg>
+  <span class="theme-label">Vil&#225;gos m&#243;d</span>
 </button>
 
 <script is:inline>
   (() => {
     const root = document.documentElement;
     const button = document.querySelector(".theme-toggle");
-    const icon = button?.querySelector(".theme-toggle__icon");
-    const label = button?.querySelector(".theme-toggle__label");
-    const storedTheme = localStorage.getItem("theme");
-    const initialTheme = storedTheme === "light" ? "light" : "dark";
-
+    const label = button?.querySelector(".theme-label");
+    const icon = button?.querySelector(".theme-icon");
+    const words = {
+      light: "Vil\u00e1gos m\u00f3d",
+      dark: "S\u00f6t\u00e9t m\u00f3d",
+      toLight: "V\u00e1lt\u00e1s vil\u00e1gos t\u00e9m\u00e1ra",
+      toDark: "V\u00e1lt\u00e1s s\u00f6t\u00e9t t\u00e9m\u00e1ra",
+    };
     function applyTheme(theme) {
-      const isLight = theme === "light";
+      const light = theme === "light";
       root.dataset.theme = theme;
       root.style.colorScheme = theme;
-
-      if (button && icon && label) {
-        button.setAttribute("aria-pressed", String(isLight));
-        button.setAttribute(
-          "aria-label",
-          isLight ? "Váltás sötét témára" : "Váltás világos témára",
-        );
-        icon.textContent = isLight ? "🌙" : "☀️";
-        label.textContent = isLight ? "Sötét mód" : "Világos mód";
-      }
+      if (!button || !label || !icon) return;
+      button.setAttribute("aria-pressed", String(light));
+      button.setAttribute("aria-label", light ? words.toDark : words.toLight);
+      label.textContent = light ? words.dark : words.light;
+      icon.innerHTML = light
+        ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>'
+        : '<path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5Z"/>';
     }
-
-    applyTheme(initialTheme);
-
+    applyTheme(localStorage.getItem("theme") === "light" ? "light" : "dark");
     button?.addEventListener("click", () => {
-      const nextTheme = root.dataset.theme === "light" ? "dark" : "light";
-      localStorage.setItem("theme", nextTheme);
-      applyTheme(nextTheme);
+      const next = root.dataset.theme === "light" ? "dark" : "light";
+      localStorage.setItem("theme", next);
+      applyTheme(next);
     });
   })();
 </script>
 
 <style>
   .theme-toggle {
-    position: fixed;
-    top: 16px;
-    right: 16px;
-    z-index: 100;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
+    gap: 7px;
+    flex-shrink: 0;
+    padding: 7px 11px;
     border: 1px solid var(--border);
     border-radius: 999px;
     background: var(--panel);
     color: var(--text);
     font: inherit;
-    font-size: 14px;
+    font-size: 0.8rem;
     line-height: 1.4;
     cursor: pointer;
-    box-shadow: 0 4px 16px var(--shadow);
-    transition:
-      background-color 0.2s,
-      border-color 0.2s,
-      color 0.2s,
-      transform 0.2s;
   }
-
-  .theme-toggle:hover {
-    background: var(--panel-hover);
-    border-color: var(--border-strong);
-    transform: translateY(-1px);
-  }
-
+  .theme-toggle:hover { background: var(--panel-hover); }
   .theme-toggle:focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 3px;
   }
-
-  @media (max-width: 600px) {
-    .theme-toggle {
-      top: 10px;
-      right: 10px;
-    }
-
-    .theme-toggle__label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
+  .theme-icon { width: 17px; height: 17px; }
+  @media (max-width: 700px) {
+    .theme-label { display: none; }
   }
 </style>
