@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import Seo from "../components/Seo.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import "../layouts/Layout.astro";
 
@@ -27,11 +28,7 @@ const youtubeVideoId = (url: string) =>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="A Magyar Metal Antol&oacute;gia epiz&oacute;djai &eacute;vadonk&eacute;nt, YouTube-bor&iacute;t&oacute;k&eacute;pekkel."
-    />
-    <title>Epiz&oacute;dok - Magyar Metal Antol&oacute;gia</title>
+    <Seo title={"Lemezv\u00e1g\u00f3 - Magyar metal antol\u00f3gia"} />
   </head>
   <body>
     <SiteHeader />

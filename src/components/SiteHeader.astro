@@ -13,10 +13,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
   <div class="site-header__inner">
     <nav class="site-nav" aria-label="F&#337; navig&#225;ci&#243;">
       <a class="site-home" href="/" aria-label="Epiz&#243;dok kezd&#337;lap" aria-current={currentPath === "/" ? "page" : undefined}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <path d="M3 5.5v7.2L12.3 22 22 12.3 12.7 3H5.5A2.5 2.5 0 0 0 3 5.5Z" stroke-linejoin="round" />
-          <circle cx="8" cy="8" r="1.5" />
-        </svg>
+        <img src="/logo-disc.png" width="30" height="30" alt="" />
       </a>
       {links.map(({ href, label }) => (
         <a href={href} aria-current={currentPath === href ? "page" : undefined} set:html={label} />
@@ -66,9 +63,10 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
   .site-nav .site-home {
     padding: 7px;
   }
-  .site-home svg {
-    width: 23px;
-    height: 23px;
+  .site-home img {
+    display: block;
+    width: 30px;
+    height: 30px;
   }
   @media (max-width: 700px) {
     .site-header__inner {

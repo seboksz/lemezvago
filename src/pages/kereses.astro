@@ -1,5 +1,6 @@
 ---
 import SearchBox from "../components/SearchBox.tsx";
+import Seo from "../components/Seo.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import { getCollection } from "astro:content";
 const episodes = await getCollection("episodes");
@@ -16,7 +17,7 @@ import "../layouts/Layout.astro";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Metal archívum kereső</title>
+    <Seo title={"Keres\u00e9s - Lemezv\u00e1g\u00f3"} />
   </head>
   <style>
     .search-sticky {

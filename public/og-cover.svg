@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f1ece5"/>
+  <rect x="22" y="22" width="1156" height="586" rx="3" fill="none" stroke="#15161d" stroke-width="2"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#10111a">
+    <text x="64" y="152" font-size="94" font-weight="700" letter-spacing="-4">LEMEZVÁGÓ</text>
+    <path d="M66 183h102" stroke="#ff492b" stroke-width="7"/>
+    <text x="64" y="280" font-size="60" font-weight="400" letter-spacing="1">MAGYAR</text>
+    <text x="64" y="350" font-size="60" font-weight="400" letter-spacing="-1">METAL ANTOLÓGIA</text>
+    <path d="M66 409h1068" stroke="#b8b2aa" stroke-width="1.5"/>
+    <g font-size="24" fill="#34343a">
+      <text x="66" y="463">A Lemezvágó a magyar rock- és metalzene elmúlt évtizedét</text>
+      <text x="66" y="496">tekinti át. A 2013. január 1. után megjelent lemezeket hallgatom</text>
+      <text x="66" y="529">végig, és elmondom róluk a rövid, velős véleményemet.</text>
+    </g>
+  </g>
+  <g transform="translate(878 105) scale(2.6)">
+    <circle cx="50" cy="50" r="48" fill="#10111a" stroke="#10111a" stroke-width="1.5"/>
+    <g fill="#f1ece5" transform="rotate(32 50 50)">
+      <path d="M5 46c0-8 3-10 5-3l3 3c4-3 6-9 10-9s6 9 10 9l4-1v10l-4-1c-4 0-6 9-10 9s-6-6-10-9l-3 3c-2 7-5 5-5-3z"/>
+      <path d="M63 45l4 1c4 0 6-9 10-9s6 6 9 9l3-3c2-7 5-5 5 3v8c0 8-3 10-5 3l-3-3c-4 3-6 9-10 9s-6-9-10-9l-4 1z"/>
+    </g>
+    <g fill="none" stroke="#f1ece5" stroke-linecap="round">
+      <path d="M13 59a40 40 0 0 0 34 31" stroke-width="1.8"/>
+      <path d="M19 58a34 34 0 0 0 29 26" stroke-width="2.3"/>
+      <path d="M25 57a27 27 0 0 0 24 20" stroke-width="3.2"/>
+    </g>
+    <circle cx="50" cy="50" r="15" fill="#ff492b"/>
+    <circle cx="50" cy="50" r="2.6" fill="#f1ece5"/>
+  </g>
+</svg>

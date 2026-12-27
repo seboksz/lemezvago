@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import { sectionizeByH2 } from "../../lib/sectionize";
+import Seo from "../../components/Seo.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import "../../layouts/Layout.astro";
 
@@ -34,7 +35,7 @@ function formatTimestamp(sec: number) {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{ep.data.title}</title>
+    <Seo title={ep.data.title + " - Lemezv\u00e1g\u00f3"} />
     <style>
       .linkbar {
         display: flex;

@@ -1,0 +1,31 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = "A Lemezv\u00e1g\u00f3 Magyar metal antol\u00f3gia epiz\u00f3djai, zenekarai \u00e9s lemezei egy kereshet\u0151 arch\u00edvumban." } = Astro.props;
+const site = Astro.site ?? new URL("https://lemezvago.netlify.app");
+const canonical = new URL(Astro.url.pathname, site);
+const image = new URL("/og-cover.png", site);
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<link rel="icon" type="image/png" sizes="680x680" href="/logo-disc.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="hu_HU" />
+<meta property="og:site_name" content={"Lemezv\u00e1g\u00f3"} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={"Lemezv\u00e1g\u00f3 - Magyar metal antol\u00f3gia"} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
